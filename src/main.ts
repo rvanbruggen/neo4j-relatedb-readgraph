@@ -870,6 +870,36 @@ async function renderMemory() {
 const versionEl = $('#app-version');
 versionEl.innerHTML = ` · <a href="https://github.com/rvanbruggen/neo4j-relatedb-readgraph/releases/tag/v${__APP_VERSION__}" target="_blank" rel="noopener">v${__APP_VERSION__}</a>`;
 
+// ---- the bundled dataset (public/books.json) and keeping the store up to date ----
+
+const fetchBundled = async () => (await fetch(`${import.meta.env.BASE_URL}books.json`, { cache: 'no-cache' })).json();
+const bundledMeta = (data: any) => ({
+  source: data.source, reader: data.reader, exported: data.exported, withReviews: data.withReviews, enrichedAt: data.enriched?.at ?? null,
+});
+
+/**
+ * The store only loads books.json when it is empty. When a newer books.json has
+ * been deployed (a new Goodreads export or enrichment), import it again; likes
+ * and the librarian's memory are kept by the worker's import. A store filled
+ * from an uploaded export is left alone, and so is everything when offline.
+ */
+async function refreshIfNewer() {
+  try {
+    const m = (await q(Q.meta)).rows[0];
+    if (!m || m.source !== 'Goodreads library export') return; // the visitor's own upload
+    const data = await fetchBundled();
+    const next = bundledMeta(data);
+    if (next.exported === m.exported && next.enrichedAt === (m.enrichedAt ?? null)) return;
+    const before = m.books;
+    pill('data', `updating to the latest books.json…`, 'busy');
+    await importBooks(data.books, next, (s) => console.info(s));
+    const diff = data.books.length - before;
+    pill('first', `books updated: <b>${data.books.length}</b> books${diff ? ` (${diff > 0 ? '+' : ''}${diff})` : ''}, likes kept`, 'busy');
+  } catch (e) {
+    console.info('books.json not refreshed (offline?)', e);
+  }
+}
+
 async function boot() {
   const t0 = performance.now();
   initInfo = await call<InitInfo>('init');
@@ -880,8 +910,8 @@ async function boot() {
   }
   if (!initInfo.books) {
     pill('data', 'first run: loading books.json…', 'busy');
-    const data = await (await fetch(`${import.meta.env.BASE_URL}books.json`)).json();
-    await importBooks(data.books, { source: data.source, reader: data.reader, exported: data.exported, withReviews: data.withReviews, enrichedAt: data.enriched?.at ?? null }, (s) => console.info(s));
+    const data = await fetchBundled();
+    await importBooks(data.books, bundledMeta(data), (s) => console.info(s));
     pill('first', initInfo.persistent
       ? `first load: imported in <b>${fmtMs(lastLoadMs!)}</b>. Reload to see it open from OPFS.`
       : `imported in <b>${fmtMs(lastLoadMs!)}</b> (memory only)`, 'busy');
@@ -889,6 +919,7 @@ async function boot() {
     await loadOwner();
     await refreshCounts();
     if (initInfo.readerRatings) pill('memory', `<b>${initInfo.readerRatings}</b> likes remembered`, '');
+    await refreshIfNewer();
   }
   console.info(`reading graph ready in ${fmtMs(performance.now() - t0)}`);
   setRecMode(recMode);
