@@ -1,6 +1,6 @@
 # ReadGraph on relate
 
-**Version:** 0.2.0 · [Changelog](CHANGELOG.md)
+**Version:** 0.3.0 · [Changelog](CHANGELOG.md)
 
 A reading graph built from a Goodreads library export, running entirely in the
 browser on [relate](https://relatedb.ai/), Neo4j's embedded graph database,
@@ -31,6 +31,10 @@ or Goodreads.
 - **Path finder**, **Cypher console** with sample queries, and **Data & storage**:
   load your own Goodreads export in the browser, wipe the store, back up and
   restore the whole relate store as one `.relate` file.
+- **Installable app (PWA)**: on a phone, use *Add to Home Screen* (iOS Safari)
+  or *Install app* (Chrome on Android or desktop) to run it full-screen from its
+  own icon. After one online visit it also works offline; only the Librarian and
+  the Open Library covers need a connection.
 
 ## Graph model
 
