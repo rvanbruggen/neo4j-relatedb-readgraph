@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Mondrian ReadGraph: three book spines on a shelf in an ink grid -->
+  <rect width="32" height="32" fill="#111"/>
+  <rect x="2" y="2" width="28" height="6" fill="#f5f2ea"/>
+  <rect x="2" y="10" width="7" height="20" fill="#d62718"/>
+  <rect x="11" y="10" width="9" height="20" fill="#f6c90e"/>
+  <rect x="22" y="10" width="8" height="12" fill="#1d4e9e"/>
+  <rect x="22" y="24" width="8" height="6" fill="#f5f2ea"/>
+</svg>

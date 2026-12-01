@@ -1,0 +1,24 @@
+{
+  "name": "relatedb-readgraph",
+  "private": true,
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "ingest": "node scripts/ingest-goodreads.mjs",
+    "enrich": "node scripts/enrich-openlibrary.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node tests/smoke.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.13.0",
+    "@relate/relate-wasm": "^1.2.0",
+    "force-graph": "^1.52.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

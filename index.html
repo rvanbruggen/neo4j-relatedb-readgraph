@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>ReadGraph</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="description" content="A reading graph with recommendations and a librarian agent, built from a Goodreads export and running entirely in the browser on the relate embedded graph database (WASM)." />
+  <script>
+    // Same hidden switch as personal.bruggen.com: ?theme=modern for the modern Mondrian palette, ?theme=classic to go back.
+    (function () {
+      var k = 'bruggen-theme', t = null;
+      try {
+        var q = new URLSearchParams(location.search).get('theme');
+        if (q === 'modern') localStorage.setItem(k, 'modern');
+        else if (q === 'classic' || q === 'mondrian') localStorage.removeItem(k);
+        t = q === 'modern' ? 'modern' : (q === 'classic' || q === 'mondrian') ? null : localStorage.getItem(k);
+      } catch (e) { t = /[?&]theme=modern(&|$)/.test(location.search) ? 'modern' : null; }
+      if (t === 'modern') document.documentElement.setAttribute('data-theme', 'modern');
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <h1>ReadGraph</h1>
+        <p class="sub">Ten years of reading as a graph, with recommendations and a librarian, running entirely in your browser on <a href="https://relatedb.ai/" target="_blank" rel="noopener">relate</a>, the embedded graph database, compiled to WebAssembly.</p>
+      </div>
+    </div>
+    <div class="status" id="status" aria-live="polite">
+      <span class="pill" id="pill-engine">starting engine…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="book" data-fam="yellow" aria-selected="true">Books</button>
+    <button role="tab" data-tab="next" data-fam="red">Read next</button>
+    <button role="tab" data-tab="librarian" data-fam="blue">Librarian</button>
+    <button role="tab" data-tab="taste" data-fam="yellow">Your taste</button>
+    <button role="tab" data-tab="path" data-fam="red">Path finder</button>
+    <button role="tab" data-tab="explore" data-fam="blue">Cypher console</button>
+    <button role="tab" data-tab="data" data-fam="yellow">Data &amp; storage</button>
+    <button role="tab" data-tab="about" data-fam="red">About</button>
+  </nav>
+
+  <main>
+    <!-- Books -->
+    <section class="tab" id="tab-book">
+      <div class="card searchcard" data-fam="yellow">
+        <div class="searchbar">
+          <label for="search" class="visually-hidden">Search books</label>
+          <input id="search" type="search" autocomplete="off" placeholder="Search by title, author, series or shelf… try baldwin, politics or carson~" />
+          <label class="toggle"><input type="checkbox" id="unread-only" /> only unread books</label>
+          <ul id="search-results" class="dropdown" role="listbox" hidden></ul>
+        </div>
+        <div id="book-card" class="book-card"></div>
+      </div>
+      <div class="rec-grid">
+        <div class="card rec-lists" data-fam="red" id="rec-card">
+          <div class="subtabs" role="tablist" aria-label="Recommendation method">
+            <button role="tab" id="st-graph" data-mode="graph" data-fam="red" aria-controls="panel-graph" aria-selected="true">Graph walk</button>
+            <button role="tab" id="st-vector" data-mode="vector" data-fam="blue" aria-controls="panel-vector" aria-selected="false" tabindex="-1">Vector neighbours</button>
+          </div>
+          <div role="tabpanel" id="panel-graph" aria-labelledby="st-graph">
+            <p class="panel-intro">Walks from the book through its author, series, shelves, subjects and publisher, and scores every book it reaches by what they share. Rare shelves count for more than common ones.</p>
+            <ol id="rec-graph" class="recs"></ol>
+            <div class="qmeta" id="qm-graph"></div>
+          </div>
+          <div role="tabpanel" id="panel-vector" aria-labelledby="st-vector" hidden>
+            <p class="panel-intro">Nearest neighbours in “topic space” (the most used shelves and subjects, form, language and era), found with relate’s built-in vector index.</p>
+            <ol id="rec-vector" class="recs"></ol>
+            <div class="qmeta" id="qm-vector"></div>
+          </div>
+        </div>
+        <div class="card rec-viz" data-fam="yellow">
+          <h2>Neighbourhood <small>the book, what it connects to, and which other books connect there. Top picks from the active list have a red outline. Click a book to jump to it.</small></h2>
+          <div id="viz-rec" class="viz"></div>
+          <div class="legend" id="legend-rec"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Read next -->
+    <section class="tab" id="tab-next" hidden>
+      <div class="two-col">
+        <div class="card" data-fam="red">
+          <h2>Read next: graph <small>learns how <b class="owner-name"></b> rates each author, shelf and subject compared to their average, then scores every unread book by what it connects to</small></h2>
+          <ol id="rec-next" class="recs"></ol>
+          <div class="qmeta" id="qm-next"></div>
+        </div>
+        <div class="card" data-fam="blue">
+          <h2>Read next: vector <small>the centre of all 4 and 5 star books in topic space, then a vector search among the unread books</small></h2>
+          <ol id="rec-nextvec" class="recs"></ol>
+          <div class="qmeta" id="qm-nextvec"></div>
+        </div>
+      </div>
+      <div class="card" data-fam="yellow">
+        <h2>Reading history <small>books finished per year, with pages and average rating</small></h2>
+        <div id="history" class="history"></div>
+        <div class="qmeta" id="qm-history"></div>
+      </div>
+    </section>
+
+    <!-- Librarian -->
+    <section class="tab" id="tab-librarian" hidden>
+      <div class="card keycard" data-fam="blue">
+        <h2>Librarian agent <small>Claude, called directly from this page, with tools that query the relate graph in your browser. The graph is its knowledge and its memory.</small></h2>
+        <div class="keyrow">
+          <label for="api-key">Anthropic API key</label>
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
+          <label for="model" class="visually-hidden">Model</label>
+          <select id="model"></select>
+          <label class="toggle"><input type="checkbox" id="remember-key" /> remember in this browser</label>
+          <button id="forget-key">Forget key</button>
+        </div>
+        <p class="hint">Your key goes only from this browser to <code>api.anthropic.com</code>. There is no server in between. It stays in memory unless you tick “remember”, which keeps it in this browser’s local storage. Calls are billed to your account.</p>
+      </div>
+      <div class="chat-grid">
+        <div class="card chat" data-fam="yellow">
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
+          <form id="chat-form" class="chat-form">
+            <label for="chat-input" class="visually-hidden">Ask the librarian</label>
+            <textarea id="chat-input" rows="2" placeholder="Which book from the to-read pile should I start next, and why?"></textarea>
+            <div class="row">
+              <button type="submit" class="primary" id="chat-send">Ask <kbd>↵</kbd></button>
+              <button type="button" id="chat-new">New conversation</button>
+              <span class="qmeta inline" id="chat-status"></span>
+            </div>
+          </form>
+          <div class="starters" id="starters"></div>
+        </div>
+        <div class="card" data-fam="red">
+          <h2>Agent memory <small>what the agent recorded about <b id="mem-reader"></b>, stored as nodes and relationships in OPFS</small></h2>
+          <ul id="mem-ratings" class="recs plain"></ul>
+          <h2 class="mt">Earlier questions</h2>
+          <ul id="mem-questions" class="recs plain"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Taste -->
+    <section class="tab" id="tab-taste" hidden>
+      <div class="card reader-bar" data-fam="yellow">
+        <label for="reader">Reading as</label>
+        <input id="reader" list="reader-list" autocomplete="off" />
+        <datalist id="reader-list"></datalist>
+        <span class="hint">Likes and dislikes are stored as <code>(:Reader)-[:LIKES]-&gt;(:Book)</code> in the graph and survive a reload. Pick <b class="owner-name"></b> to see the library owner’s own 4 and 5 star books as likes.</span>
+      </div>
+      <div class="two-col">
+        <div class="card" data-fam="blue">
+          <h2>Your likes</h2>
+          <ul id="ratings" class="recs plain"></ul>
+        </div>
+        <div class="card" data-fam="red">
+          <h2>Because you liked… <small>graph walk from your likes, minus your dislikes</small></h2>
+          <ol id="rec-forme" class="recs"></ol>
+          <div class="qmeta" id="qm-forme"></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card" data-fam="blue">
+          <h2>Your topic centre <small>average of your liked books’ vectors, then a vector search</small></h2>
+          <ol id="rec-formevec" class="recs"></ol>
+          <div class="qmeta" id="qm-formevec"></div>
+        </div>
+        <div class="card" data-fam="yellow">
+          <h2>Readers like you <small>what readers who share your likes also liked</small></h2>
+          <ol id="rec-peers" class="recs"></ol>
+          <div class="qmeta" id="qm-peers"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Path -->
+    <section class="tab" id="tab-path" hidden>
+      <div class="card path-pickers" data-fam="red">
+        <div class="picker"><label for="path-from">From</label><input id="path-from" autocomplete="off" placeholder="e.g. The Fire Next Time" /><ul class="dropdown" hidden></ul></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="picker"><label for="path-to">To</label><input id="path-to" autocomplete="off" placeholder="e.g. The Infinity Machine" /><ul class="dropdown" hidden></ul></div>
+      </div>
+      <div class="card" data-fam="blue">
+        <h2>Shortest path <small>through authors, series, shelves, subjects and publishers</small></h2>
+        <div id="path-chain" class="chain"></div>
+        <div id="viz-path" class="viz small"></div>
+        <div class="qmeta" id="qm-path"></div>
+      </div>
+    </section>
+
+    <!-- Explore -->
+    <section class="tab" id="tab-explore" hidden>
+      <div class="card" data-fam="blue">
+        <h2>Cypher console <small>any Cypher 25 query, straight into the engine in your browser</small></h2>
+        <div class="samples" id="samples"></div>
+        <label for="cypher" class="visually-hidden">Cypher query</label>
+        <textarea id="cypher" spellcheck="false" rows="8"></textarea>
+        <div class="row">
+          <button id="run" class="primary">Run <kbd>⌘↵</kbd></button>
+          <span class="qmeta inline" id="qm-console"></span>
+        </div>
+        <div id="console-out" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Data -->
+    <section class="tab" id="tab-data" hidden>
+      <div class="two-col">
+        <div class="card" data-fam="yellow">
+          <h2>Dataset</h2>
+          <dl id="dataset" class="facts"></dl>
+          <h3>Load your own Goodreads export</h3>
+          <div class="row">
+            <label for="reader-name-import" class="visually-hidden">Your name</label>
+            <input id="reader-name-import" placeholder="Your name" style="width: 180px" />
+            <label class="toggle"><input type="checkbox" id="import-reviews" /> include my reviews</label>
+            <button id="import-csv" class="primary">Choose goodreads_library_export.csv…</button>
+            <input id="import-csv-file" type="file" accept=".csv,text/csv" multiple hidden>
+          </div>
+          <p class="hint">On Goodreads: My Books → Import and export → Export Library. The file is read in this browser only and never uploaded anywhere. Private notes are never imported; reviews only when you tick the box. Likes made in the app are kept. Open Library subjects are not added in the browser: that is a one-off step with <code>npm run enrich</code>.</p>
+          <div id="import-log" class="log"></div>
+        </div>
+        <div class="card" data-fam="red">
+          <h2>Storage &amp; engine</h2>
+          <dl id="engine" class="facts"></dl>
+          <div class="row">
+            <button id="reset-store" class="danger">Wipe the OPFS store</button>
+          </div>
+          <p class="hint">Wiping deletes the graph, all likes and the agent’s memory from this browser. The next load imports the bundled <code>books.json</code> again.</p>
+          <h3>Backup &amp; restore</h3>
+          <div class="row">
+            <button id="download-db" class="primary">Download database file</button>
+            <button id="upload-db">Upload database file…</button>
+            <input id="upload-db-file" type="file" accept=".relate,application/gzip" hidden>
+          </div>
+          <p class="hint">The download is relate’s own store from this browser (the OPFS files, gzipped into one <code>.relate</code> file), with the graph, the likes and the librarian’s memory. Upload it later, in another browser or after clearing site data, to continue where you left off. Uploading replaces the graph in this browser.</p>
+          <div id="backup-log" class="log"></div>
+        </div>
+      </div>
+      <div class="card" data-fam="blue">
+        <h2>Node counts</h2>
+        <div id="counts" class="counts"></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="tab" id="tab-about" hidden>
+      <div class="about-grid">
+        <div class="card about-intro" data-fam="yellow">
+          <h2>Why a reading graph?</h2>
+          <p>For more than ten years I have logged every book I read on Goodreads. That makes for a lot of data about one person's reading: what I read, when, how much I liked it, and which shelves I put it on. In a table it is a list. As a graph it becomes something you can walk through: from a book to its author, to the shelves it shares with other books, to the books I still want to read.</p>
+          <p>This is the sister project of the <a href="https://rvanbruggen.github.io/neo4j-relatedb-beergraph/" target="_blank" rel="noopener">Belgian Beer Graph</a>, and it is built the same way: no server, just <a href="https://relatedb.ai/" target="_blank" rel="noopener">relate</a> running in a Web Worker and keeping its data in your browser's own storage. On top of it: graph and vector recommendations, a "read next" ranking of my to-read pile, a path finder and a little librarian agent that uses the graph as its memory.</p>
+          <p class="signoff">Rik</p>
+        </div>
+        <div class="card" data-fam="blue">
+          <h2>Find me online</h2>
+          <ul class="links">
+            <li><a href="https://personal.bruggen.com/" target="_blank" rel="noopener">personal.bruggen.com</a><span>my website: blog, podcast, books and projects</span></li>
+            <li><a href="https://www.linkedin.com/in/rikvanbruggen" target="_blank" rel="noopener">LinkedIn</a><span>linkedin.com/in/rikvanbruggen</span></li>
+            <li><a href="https://rvanbruggen.github.io/neo4j-relatedb-beergraph/" target="_blank" rel="noopener">Belgian Beer Graph</a><span>the sister project: 2,300 Belgian beers on relate</span></li>
+            <li><a href="https://github.com/rvanbruggen/neo4j-relatedb-readgraph" target="_blank" rel="noopener">This project on GitHub</a><span>source code, setup instructions and changelog (Apache-2.0)</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Reading data: a Goodreads library export. Covers: <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a>.
+    Engine: <a href="https://relatedb.ai/" target="_blank" rel="noopener">relate</a> (Apache-2.0).
+    <span class="version" id="app-version"></span>
+    <br />An independent project, not endorsed by Neo4j or Goodreads. Source on <a href="https://github.com/rvanbruggen/neo4j-relatedb-readgraph" target="_blank" rel="noopener">GitHub</a>.
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

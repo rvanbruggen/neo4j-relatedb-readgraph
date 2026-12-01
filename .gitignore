@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+.claude/
+# Raw Goodreads exports hold private notes and reviews: never commit them.
+data/*.csv

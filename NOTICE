@@ -1,0 +1,16 @@
+ReadGraph on relate
+Copyright 2026 Rik Van Bruggen
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material:
+
+- public/books.json is derived from the author's own Goodreads library export.
+  Goodreads is not involved in this project. Subjects, cover ids and some years,
+  languages and page counts come from Open Library (https://openlibrary.org/),
+  whose catalogue data is available under CC0; data/openlibrary-cache.json holds
+  the raw lookups. Book covers are loaded at runtime from the Open Library Covers API.
+
+- relate (@relate/relate-wasm) is licensed under the Apache License 2.0.
+- force-graph is licensed under the MIT License.
+- @anthropic-ai/sdk is licensed under the Apache License 2.0.
