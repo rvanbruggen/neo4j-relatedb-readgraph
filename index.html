@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light" />
   <title>ReadGraph</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -48,10 +48,13 @@
     <button role="tab" data-tab="next" data-fam="red">Read next</button>
     <button role="tab" data-tab="librarian" data-fam="blue">Librarian</button>
     <button role="tab" data-tab="taste" data-fam="yellow">Your taste</button>
-    <button role="tab" data-tab="path" data-fam="red">Path finder</button>
-    <button role="tab" data-tab="explore" data-fam="blue">Cypher console</button>
-    <button role="tab" data-tab="data" data-fam="yellow">Data &amp; storage</button>
-    <button role="tab" data-tab="about" data-fam="red">About</button>
+    <div class="more-menu" id="more-menu">
+      <button role="tab" data-tab="path" data-fam="red">Path finder</button>
+      <button role="tab" data-tab="explore" data-fam="blue">Cypher console</button>
+      <button role="tab" data-tab="data" data-fam="yellow">Data &amp; storage</button>
+      <button role="tab" data-tab="about" data-fam="red">About</button>
+    </div>
+    <button type="button" class="more-btn" id="more-btn" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">More</button>
   </nav>
 
   <main>
@@ -65,6 +68,10 @@
           <ul id="search-results" class="dropdown" role="listbox" hidden></ul>
         </div>
         <div id="book-card" class="book-card"></div>
+      </div>
+      <div class="mview" role="tablist" aria-label="Show">
+        <button role="tab" data-mview="list" data-fam="red" aria-selected="true">Similar books</button>
+        <button role="tab" data-mview="graph" data-fam="yellow" aria-selected="false">Graph</button>
       </div>
       <div class="rec-grid">
         <div class="card rec-lists" data-fam="red" id="rec-card">
@@ -115,6 +122,7 @@
     <!-- Librarian -->
     <section class="tab" id="tab-librarian" hidden>
       <div class="card keycard" data-fam="blue">
+        <button type="button" class="key-toggle" id="key-toggle" aria-expanded="false"></button>
         <h2>Librarian agent <small>Claude, called directly from this page, with tools that query the relate graph in your browser. The graph is its knowledge and its memory.</small></h2>
         <div class="keyrow">
           <label for="api-key">Anthropic API key</label>
@@ -272,14 +280,15 @@
         </div>
       </div>
     </section>
+
+    <footer>
+      Reading data: a Goodreads library export. Covers: <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a>.
+      Engine: <a href="https://relatedb.ai/" target="_blank" rel="noopener">relate</a> (Apache-2.0).
+      <span class="version" id="app-version"></span>
+      <br />An independent project, not endorsed by Neo4j or Goodreads. Source on <a href="https://github.com/rvanbruggen/neo4j-relatedb-readgraph" target="_blank" rel="noopener">GitHub</a>.
+    </footer>
   </main>
 
-  <footer>
-    Reading data: a Goodreads library export. Covers: <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a>.
-    Engine: <a href="https://relatedb.ai/" target="_blank" rel="noopener">relate</a> (Apache-2.0).
-    <span class="version" id="app-version"></span>
-    <br />An independent project, not endorsed by Neo4j or Goodreads. Source on <a href="https://github.com/rvanbruggen/neo4j-relatedb-readgraph" target="_blank" rel="noopener">GitHub</a>.
-  </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

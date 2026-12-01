@@ -303,3 +303,157 @@ footer { padding: 18px clamp(16px, 3vw, 32px) 28px; color: var(--muted); font-si
   .chat-log { padding-right: 0; }
 }
 .version a { font-weight: 700; }
+
+/* ---- footer inside the board, so it scrolls with the page on phones ---- */
+main > footer { margin: var(--gap) calc(-1 * var(--gap)) calc(-1 * var(--gap)); background: var(--canvas); }
+
+/* ---- phone-only controls: hidden on wider screens ---- */
+.more-menu { display: contents; }
+.tabs .more-btn, .mview, .key-toggle { display: none; }
+
+/* ---- phones: an app shell. Slim header, content scrolls in between,
+   tab bar fixed at the bottom; key views fill exactly one screen. ---- */
+@media (max-width: 760px) {
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+
+  header.site {
+    flex: none; flex-wrap: nowrap; gap: 10px; border-bottom-width: 3px;
+    padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  }
+  .brand { gap: 9px; }
+  .mark { gap: 3px; }
+  .mark i { width: 10px; height: 10px; }
+  .brand > div { min-width: 0; }
+  h1 { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { display: none; }
+  .status { flex-wrap: nowrap; min-width: 0; justify-content: flex-end; }
+  .status .pill:not(#pill-engine) { display: none; }
+  #pill-engine { font-size: 11px; padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; }
+  #pill-engine .wide { display: none; }
+
+  main {
+    order: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; container-type: size;
+    padding: var(--gap) calc(var(--gap) + env(safe-area-inset-right)) var(--gap) calc(var(--gap) + env(safe-area-inset-left));
+  }
+  .tab { min-height: 100cqh; align-content: stretch; }
+  main > footer { display: none; padding: 14px 12px 18px; }
+  body[data-tab='about'] main > footer { display: block; }
+
+  /* bottom tab bar */
+  .tabs {
+    order: 2; flex: none; position: relative; overflow: visible; z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-bottom: 0; border-top: 3px solid var(--ink);
+  }
+  .tabs button {
+    flex-direction: column; justify-content: center; gap: 5px; min-width: 0; min-height: 58px;
+    padding: 8px 2px 7px; border: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tabs button + button, .tabs .more-btn { border-left: 2px solid var(--ink); }
+  .tabs button::before { width: 15px; height: 15px; }
+  .tabs button:hover { background: transparent; }
+  .tabs button[aria-selected='true'], .tabs .more-btn.on { background: var(--fam); color: var(--on, #fff); }
+  .tabs .more-btn.on::before { background: var(--on, #fff); }
+  .tabs .more-btn { display: flex; }
+  .more-btn::before { background: linear-gradient(90deg, var(--red) 0 33%, var(--yellow) 33% 66%, var(--blue) 66%) !important; }
+  .tabs.open .more-btn { background: var(--ink); color: #fff; }
+  .more-menu {
+    display: none; position: absolute; right: 0; bottom: 100%; min-width: min(240px, 70vw);
+    flex-direction: column; background: var(--canvas); border: 3px solid var(--ink); border-bottom: 0; border-right: 0;
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 0.18);
+  }
+  .tabs.open .more-menu { display: flex; }
+  .more-menu button {
+    flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 0; padding: 15px 16px;
+    font-size: 15px; border: 0 !important; border-bottom: 1px solid var(--line) !important;
+  }
+  .more-menu button:last-child { border-bottom: 0 !important; }
+  /* the on-screen keyboard needs the room */
+  body:has(main :is(input:not([type='checkbox']), textarea):focus) .tabs { display: none; }
+
+  /* compact cards */
+  .card { padding: 12px; }
+  .card::after { width: 22px; }
+  .card > h2:first-child, .card > .searchbar, .card > .keyrow { padding-right: 30px; }
+  h2 { font-size: 17px; margin-bottom: 10px; }
+  h2 small, .panel-intro, .reader-bar .hint { display: none; }
+  #tab-about h2 small { display: block; }
+  .reader-bar, .path-pickers { padding-right: 40px; }
+  .reader-bar input { width: auto; flex: 1; }
+  .subtabs { padding-right: 30px; padding-bottom: 10px; }
+  .subtabs button { font-size: 13.5px; padding: 5px 9px; }
+  button, input, select { min-height: 40px; }
+  .toggle input { min-height: 0; }
+
+  /* Books: search and book on top, then the list OR the graph */
+  .searchbar { gap: 8px; }
+  .searchbar input[type='search'] { flex-basis: 100%; font-size: 16px; padding: 9px 12px; }
+  .book-card { margin-top: 10px; padding-top: 10px; gap: 8px; }
+  .book-card h3 { font-size: 24px; }
+  .book-card .detail { display: none; }
+  .cover { width: 56px; }
+  .book-card h3 small { font-size: 13px; }
+  .review { display: none; }
+  .rate button { padding: 6px 12px; }
+  .mview { display: flex; gap: 0; background: var(--canvas); border: 0; }
+  .mview button {
+    flex: 1; display: inline-flex; justify-content: center; align-items: center; gap: 7px;
+    border: 0; font-size: 14px; padding: 9px 6px; background: var(--canvas);
+  }
+  .mview button + button { border-left: var(--gap) solid var(--ink); }
+  .mview button::before { content: ''; width: 0.62em; height: 0.62em; background: var(--fam); border: 2px solid var(--ink); }
+  .mview button[aria-selected='true'] { background: var(--fam); color: var(--on, #fff); }
+  .mview button[aria-selected='true']::before { background: var(--on, #fff); }
+  #tab-book { grid-template-rows: auto auto minmax(0, 1fr); }
+  #tab-book[data-mview='list'] .rec-viz, #tab-book[data-mview='graph'] #rec-card { display: none; }
+  .rec-grid { min-height: 0; }
+  .rec-viz .viz { flex: 1; height: auto; min-height: 220px; }
+  .rec-viz > h2 { display: none; }
+  #tab-book[data-mview='graph'] .book-card :is(.facts-inline, .rate) { display: none; }
+  .rec-viz .legend { gap: 6px 12px; font-size: 11.5px; }
+
+  /* Librarian: the chat fills the screen; key settings fold away once set */
+  #tab-librarian.has-key .key-toggle {
+    display: block; width: calc(100% - 30px); text-align: left; border: 0; padding: 4px 0; min-height: 30px;
+    background: transparent; font-size: 14px;
+  }
+  #tab-librarian.has-key:not(.key-open) .keycard > :not(.key-toggle) { display: none; }
+  #tab-librarian.has-key .keycard > h2 { margin-top: 8px; }
+  .keyrow { grid-template-columns: 1fr auto; padding-right: 30px; }
+  .keyrow > label:first-child, .keyrow #api-key { grid-column: 1 / -1; }
+  .keyrow #api-key { padding-right: 12px; }
+  .keyrow .toggle { grid-column: 1 / -1; }
+  .keyrow #model { grid-column: 1; }
+  .chat { min-height: 0; height: max(340px, calc(100cqh - var(--key-h, 0px) - var(--gap))); padding-bottom: 10px; }
+  .chat-log { max-height: none; min-height: 0; padding-right: 30px; }
+  .msg { font-size: 14.5px; }
+  .chat-form { margin-top: 8px; padding-top: 8px; }
+  .chat-form textarea { resize: none; font-size: 16px; }
+  .chat-form .row { margin-top: 6px; }
+  .chat-form kbd { display: none; }
+  .starters { flex-wrap: nowrap; overflow-x: auto; margin: 8px -12px 0; padding: 0 12px 2px; scrollbar-width: none; }
+  .starters button { white-space: nowrap; flex: none; min-height: 34px; }
+  .chat:has(.msg) .starters { display: none; }
+
+  /* Path finder: pickers on top, the path graph fills the rest */
+  #tab-path { grid-template-rows: auto minmax(0, 1fr); }
+  #tab-path > .card:last-child { display: flex; flex-direction: column; }
+  .picker { flex-basis: 100%; }
+  .viz.small { flex: 1; height: auto; min-height: 240px; }
+  .viz.small > * { position: absolute !important; inset: 0; } /* the canvas must not size its box */
+
+  /* Cypher console */
+  #cypher { font-size: 14px; }
+  .samples { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 10px; padding: 0 12px; scrollbar-width: none; }
+  .samples button { white-space: nowrap; flex: none; }
+  .table-wrap { max-height: none; }
+
+  .counts div { min-width: 0; flex: 1 1 40%; padding: 8px 12px; }
+  .counts b { font-size: 24px; }
+}
+@media (max-width: 360px) {
+  .tabs button { font-size: 10px; letter-spacing: -0.02em; }
+  h1 { font-size: 17px; }
+}

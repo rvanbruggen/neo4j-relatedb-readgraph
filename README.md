@@ -1,6 +1,6 @@
 # ReadGraph on relate
 
-**Version:** 0.3.0 · [Changelog](CHANGELOG.md)
+**Version:** 0.4.0 · [Changelog](CHANGELOG.md)
 
 A reading graph built from a Goodreads library export, running entirely in the
 browser on [relate](https://relatedb.ai/), Neo4j's embedded graph database,
@@ -35,6 +35,11 @@ or Goodreads.
   or *Install app* (Chrome on Android or desktop) to run it full-screen from its
   own icon. After one online visit it also works offline; only the Librarian and
   the Open Library covers need a connection.
+- **Mobile layout**: on phones the app is an app shell with a tab bar at the
+  bottom (Path finder, Cypher console, Data & storage and About under *More*).
+  Books has a Similar books / Graph switch so the neighbourhood graph fills the
+  screen, and the Librarian chat fills the screen with the key settings folded
+  away once a key is set.
 
 ## Graph model
 
