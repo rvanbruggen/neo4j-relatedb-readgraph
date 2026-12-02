@@ -1,6 +1,6 @@
 # ReadGraph on relate
 
-**Version:** 0.5.1 · [Changelog](CHANGELOG.md)
+**Version:** 0.5.2 · [Changelog](CHANGELOG.md) · [Live demo](https://graphs.bruggen.com/readgraph/)
 
 A reading graph built from a Goodreads library export, running entirely in the
 browser on [relate](https://relatedb.ai/), Neo4j's embedded graph database,
