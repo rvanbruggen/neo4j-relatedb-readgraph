@@ -55,6 +55,16 @@ header.site {
 h1 { font-weight: 800; font-size: clamp(22px, 3vw, 32px); line-height: 1.05; margin: 0; }
 .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
 .status { display: flex; flex-wrap: wrap; gap: 6px; }
+/* link to the sister app, next to the status pills */
+.head-side { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; }
+.sibling {
+  display: inline-flex; gap: 6px; align-items: center; font: 700 12px/1 var(--font); padding: 6px 9px;
+  border: 2px solid var(--ink); background: var(--fam); color: var(--on); text-decoration: none; white-space: nowrap;
+}
+.sibling span { transition: transform .2s; }
+.sibling:hover, .sibling:focus-visible { background: var(--ink); color: #fff; }
+.sibling:hover span, .sibling:focus-visible span { transform: translateX(3px); }
+.sibling:focus-visible { outline: 3px solid var(--yellow); outline-offset: 0; }
 .pill {
   font: 600 12px/1 var(--font); padding: 6px 9px; border: 2px solid var(--ink);
   background: var(--soft); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -327,6 +337,8 @@ main > footer { margin: var(--gap) calc(-1 * var(--gap)) calc(-1 * var(--gap)); 
   .brand > div { min-width: 0; }
   h1 { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { display: none; }
+  .head-side { flex-wrap: nowrap; }
+  .head-side .sibling { display: none; }
   .status { flex-wrap: nowrap; min-width: 0; justify-content: flex-end; }
   .status .pill:not(#pill-engine) { display: none; }
   #pill-engine { font-size: 11px; padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; }

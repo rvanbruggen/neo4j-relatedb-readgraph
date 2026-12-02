@@ -1,6 +1,6 @@
 # ReadGraph on relate
 
-**Version:** 0.5.0 · [Changelog](CHANGELOG.md)
+**Version:** 0.5.1 · [Changelog](CHANGELOG.md)
 
 A reading graph built from a Goodreads library export, running entirely in the
 browser on [relate](https://relatedb.ai/), Neo4j's embedded graph database,
