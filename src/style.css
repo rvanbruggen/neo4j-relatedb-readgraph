@@ -321,6 +321,20 @@ main > footer { margin: var(--gap) calc(-1 * var(--gap)) calc(-1 * var(--gap)); 
 .more-menu { display: contents; }
 .tabs .more-btn, .mview, .key-toggle { display: none; }
 
+/* ---- wider screens: the free questions are the default, so the key
+   settings fold away under the heading behind a small toggle ---- */
+@media (min-width: 761px) {
+  #tab-librarian.has-key .keycard { display: flex; flex-direction: column; }
+  #tab-librarian.has-key .keycard > :not(h2):not(.key-toggle) { order: 2; }
+  #tab-librarian.has-key .key-toggle {
+    display: inline-block; order: 1; align-self: flex-start; margin-top: 6px; padding: 2px 0;
+    border: 0; background: transparent; font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  #tab-librarian.has-key .key-toggle:hover { color: var(--ink); text-decoration: underline; }
+  #tab-librarian.has-key:not(.key-open) .keycard > :not(h2):not(.key-toggle) { display: none; }
+  #tab-librarian.has-key.key-open .keyrow { margin-top: 10px; }
+}
+
 /* ---- phones: an app shell. Slim header, content scrolls in between,
    tab bar fixed at the bottom; key views fill exactly one screen. ---- */
 @media (max-width: 760px) {
