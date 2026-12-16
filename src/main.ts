@@ -2,6 +2,7 @@ import ForceGraph from 'force-graph';
 import { Q, SAMPLE_QUERIES, type Book, type Envelope } from './readgraph';
 import { parseCsv, toBooks } from './goodreads.js';
 import { MODELS, Librarian, type ToolEvent } from './librarian';
+import { RELAY_URL } from './relay';
 import type { InitInfo } from './worker';
 
 // Installable app (PWA): register the service worker in production builds only,
@@ -721,12 +722,16 @@ modelSelect.addEventListener('change', () => localSet('readgraph-model', modelSe
 
 const savedKey = localGet('readgraph-anthropic-key');
 if (savedKey) { keyInput.value = savedKey; rememberKey.checked = true; }
+// Without a relay address the page works as before: own key only.
+$('#free-hint').hidden = $('#key-optional').hidden = !RELAY_URL;
 const applyKey = () => {
   const k = keyInput.value.trim();
   librarian.setKey(k);
   localSet('readgraph-anthropic-key', rememberKey.checked && k ? k : null);
   chatEmptyState();
-  // Mobile: once a key is set, fold the key settings into one line.
+  // The model choice only applies to your own key: the relay picks its own model.
+  modelSelect.hidden = !librarian.ownKey && librarian.ready;
+  // Mobile: once the agent can answer, fold the key settings into one line.
   $('#tab-librarian').classList.toggle('has-key', librarian.ready);
   updateKeyToggle();
 };
@@ -734,7 +739,7 @@ const keyToggle = $<HTMLButtonElement>('#key-toggle');
 function updateKeyToggle() {
   const open = $('#tab-librarian').classList.contains('key-open');
   const model = modelSelect.selectedOptions[0]?.textContent ?? '';
-  keyToggle.textContent = open ? 'Hide key settings ▴' : `Key set · ${model} ▾`;
+  keyToggle.textContent = open ? 'Hide key settings ▴' : librarian.ownKey ? `Key set · ${model} ▾` : 'Free questions · or use your own key ▾';
   keyToggle.setAttribute('aria-expanded', String(open));
 }
 keyToggle.addEventListener('click', () => { $('#tab-librarian').classList.toggle('key-open'); updateKeyToggle(); });
@@ -821,7 +826,8 @@ $('#chat-form').addEventListener('submit', async (e) => {
     });
     const calls = [...toolDivs.keys()];
     const dbMs = calls.reduce((s, c) => s + (c.ms ?? 0), 0);
-    status.innerHTML = `${calls.length} graph call${calls.length === 1 ? '' : 's'}, <span class="ms">${fmtMs(dbMs)}</span> in relate, ${((performance.now() - t0) / 1000).toFixed(1)} s in total`;
+    status.innerHTML = `${calls.length} graph call${calls.length === 1 ? '' : 's'}, <span class="ms">${fmtMs(dbMs)}</span> in relate, ${((performance.now() - t0) / 1000).toFixed(1)} s in total${
+      !librarian.ownKey && librarian.questionsLeft != null ? `, ${librarian.questionsLeft} free question${librarian.questionsLeft === 1 ? '' : 's'} left today` : ''}`;
   } catch (err) {
     status.textContent = '';
     addMsg('error', esc(apiErrorText(err)));
@@ -841,7 +847,8 @@ $('#chat-new').addEventListener('click', () => {
 });
 
 function apiErrorText(err: unknown) {
-  const e = err as { status?: number; message?: string };
+  const e = err as { status?: number; message?: string; relay?: boolean };
+  if (e.relay && e.message) return e.message;
   if (e.status === 401) return 'The API key was rejected (401). Check that it is correct.';
   if (e.status === 429) return 'Rate limited (429). Wait a moment and try again.';
   if (e.status === 529 || e.status === 503) return 'The API is overloaded right now. Try again shortly.';

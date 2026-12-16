@@ -126,16 +126,17 @@
     <section class="tab" id="tab-librarian" hidden>
       <div class="card keycard" data-fam="blue">
         <button type="button" class="key-toggle" id="key-toggle" aria-expanded="false"></button>
-        <h2>Librarian agent <small>Claude, called directly from this page, with tools that query the relate graph in your browser. The graph is its knowledge and its memory.</small></h2>
+        <h2>Librarian agent <small>an AI model with tools that query the relate graph in your browser. The graph is its knowledge and its memory.</small></h2>
         <div class="keyrow">
-          <label for="api-key">Anthropic API key</label>
+          <label for="api-key">Your own Anthropic API key <span id="key-optional" hidden>(optional)</span></label>
           <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
           <label for="model" class="visually-hidden">Model</label>
           <select id="model"></select>
           <label class="toggle"><input type="checkbox" id="remember-key" /> remember in this browser</label>
           <button id="forget-key">Forget key</button>
         </div>
-        <p class="hint">Your key goes only from this browser to <code>api.anthropic.com</code>. There is no server in between. It stays in memory unless you tick “remember”, which keeps it in this browser’s local storage. Calls are billed to your account.</p>
+        <p class="hint" id="free-hint" hidden>You get a few free questions a day. Your questions, and the graph data needed to answer them, go through a small relay to an AI model on <a href="https://openrouter.ai/" target="_blank" rel="noopener">OpenRouter</a>, so don’t include anything private.</p>
+        <p class="hint">If you use your own key, it goes only from this browser to <code>api.anthropic.com</code>. It stays in memory unless you tick “remember”, which keeps it in this browser’s local storage. Calls are billed to your account.</p>
       </div>
       <div class="chat-grid">
         <div class="card chat" data-fam="yellow">
