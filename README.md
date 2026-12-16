@@ -23,9 +23,9 @@ or Goodreads.
   their average; the vector version searches near the centre of the 4 and 5 star
   books. Plus books and pages read per year.
 - **Librarian**: an optional AI agent with tools that run Cypher on the local graph.
-  It uses Claude with your own Anthropic API key, or a few free questions a day when
+  It uses Claude with your own Anthropic API key, or a few free questions a day through
   the [relay](https://github.com/rvanbruggen/neo4j-relatedb-beergraph/tree/main/relay)
-  is switched on (its address goes in `src/relay.ts`). It remembers readers' likes and
+  (its address is in `src/relay.ts`). It remembers readers' likes and
   conversations in the graph.
 - **Your taste**: likes and dislikes as `(:Reader)-[:LIKES]->(:Book)`, with graph,
   vector and "readers like you" recommendations. The owner's 4 and 5 star books

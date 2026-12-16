@@ -4,9 +4,9 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
-// The Worker's public address, not a secret. While empty, free questions are off
-// and visitors need their own key. VITE_RELAY_URL overrides it for local testing.
-export const RELAY_URL: string = import.meta.env.VITE_RELAY_URL ?? '';
+// The Worker's public address, not a secret. Make it empty to switch free questions
+// off: visitors then need their own key. VITE_RELAY_URL overrides it for local testing.
+export const RELAY_URL: string = import.meta.env.VITE_RELAY_URL ?? 'https://graphs-ai-relay.rik-vanbruggen.workers.dev/';
 
 export interface RelayReply { message: Anthropic.Beta.BetaMessage; questionsLeft: number | null }
 
