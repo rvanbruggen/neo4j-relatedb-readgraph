@@ -143,7 +143,8 @@
           <div id="chat-log" class="chat-log" aria-live="polite"></div>
           <form id="chat-form" class="chat-form">
             <label for="chat-input" class="visually-hidden">Ask the librarian</label>
-            <textarea id="chat-input" rows="2" placeholder="Which book from the to-read pile should I start next, and why?"></textarea>
+            <textarea id="chat-input" aria-describedby="free-note" rows="2" placeholder="Which book from the to-read pile should I start next, and why?"></textarea>
+            <p class="hint free-note" id="free-note" hidden>Free questions go to an AI model through OpenRouter. Don’t include anything private.</p>
             <div class="row">
               <button type="submit" class="primary" id="chat-send">Ask <kbd>↵</kbd></button>
               <button type="button" id="chat-new">New conversation</button>

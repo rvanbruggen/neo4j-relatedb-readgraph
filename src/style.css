@@ -276,6 +276,7 @@ td { font-variant-numeric: tabular-nums; }
 .toolcall pre { white-space: pre-wrap; margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
 .toolcall summary { cursor: pointer; }
 .chat-form { margin-top: 12px; border-top: 3px solid var(--ink); padding-top: 12px; }
+.chat-form .free-note { margin: 4px 0 8px; }
 .starters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .starters button { font-size: 12.5px; font-weight: 600; padding: 5px 9px; text-align: left; }
 .chat-empty { color: var(--muted); }
@@ -458,6 +459,7 @@ main > footer { margin: var(--gap) calc(-1 * var(--gap)) calc(-1 * var(--gap)); 
   .chat-form { margin-top: 8px; padding-top: 8px; }
   .chat-form textarea { resize: none; font-size: 16px; }
   .chat-form .row { margin-top: 6px; }
+  .chat-form .free-note { margin: 4px 0 0; font-size: 12px; }
   .chat-form kbd { display: none; }
   .starters { flex-wrap: nowrap; overflow-x: auto; margin: 8px -12px 0; padding: 0 12px 2px; scrollbar-width: none; }
   .starters button { white-space: nowrap; flex: none; min-height: 34px; }

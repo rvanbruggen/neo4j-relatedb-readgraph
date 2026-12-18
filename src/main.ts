@@ -731,6 +731,8 @@ const applyKey = () => {
   chatEmptyState();
   // The model choice only applies to your own key: the relay picks its own model.
   modelSelect.hidden = !librarian.ownKey && librarian.ready;
+  // The full explanation sits in the folded key settings, so keep the gist by the question box.
+  $('#free-note').hidden = librarian.ownKey || !librarian.ready;
   // Mobile: once the agent can answer, fold the key settings into one line.
   $('#tab-librarian').classList.toggle('has-key', librarian.ready);
   updateKeyToggle();
